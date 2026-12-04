@@ -129,8 +129,8 @@ struct BoardView: View {
             var line = Path()
             line.move(to: point(a, cell))
             line.addLine(to: point(b, cell))
-            context.stroke(line, with: .color(Theme.accent.opacity(0.9)),
-                           style: StrokeStyle(lineWidth: cell * 0.28, lineCap: .round))
+            context.stroke(line, with: .color(Theme.accent),
+                           style: StrokeStyle(lineWidth: cell * 0.16, lineCap: .round))
         }
     }
 }
