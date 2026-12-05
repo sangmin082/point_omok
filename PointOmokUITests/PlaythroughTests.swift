@@ -81,10 +81,12 @@ final class PlaythroughTests: XCTestCase {
             }
             if state == "rematch" { break }
             if state == "confirm" {
-                // 내가 선: 가장자리 쪽 줄의 양 끝을 눌러 세 칸을 고른다
+                // 내가 선: 양 끝을 눌러 세 칸을 고른다. 컴퓨터는 돌 근처에만 두므로
+                // 두 번째로 고를 때는 반대쪽 구석을 써서 겹치지 않게 한다
                 XCTAssertFalse(app.buttons["confirm"].isEnabled)
-                tapCell(row: round, col: 2)
-                tapCell(row: round, col: 4)
+                let (row, col) = round <= 2 ? (1, 2) : (17, 14)
+                tapCell(row: row, col: col)
+                tapCell(row: row, col: col + 2)
                 XCTAssertTrue(app.buttons["confirm"].isEnabled, "세 칸이 선택되지 않음")
                 if round == 1 { shot("03-choosing") }
                 tap("confirm")
