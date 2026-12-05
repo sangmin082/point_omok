@@ -107,6 +107,11 @@ struct HomeView: View {
             } label: {
                 rowLabel(title: "함께 하기", detail: "한 기기를 주고받으며 몰래 입찰")
             }
+            NavigationLink {
+                OnlineScreen()
+            } label: {
+                rowLabel(title: "온라인 대전", detail: "방코드로 친구와 대결")
+            }
             Rectangle().fill(Theme.hairline).frame(height: 1)
         }
     }

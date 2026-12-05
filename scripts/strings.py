@@ -72,6 +72,36 @@ STRINGS = {
     "홈으로": "Home",
     "한 판 더": "Play again",
     "다음 라운드": "Next round",
+    # 온라인
+    "온라인 대전": "Online",
+    "방코드로 친구와 대결": "Play a friend with a room code",
+    "상대": "Opponent",
+    "상대가 세 칸을 고르는 중…": "Your opponent is picking three points…",
+    "상대의 입찰을 기다리는 중…": "Waiting for your opponent's bid…",
+    "패배… 상대가 오목을 완성했습니다": "You lose… your opponent made five in a row",
+    "상대가 나가서 대국이 끝났습니다": "Your opponent left. The game is over",
+    "상대의 입찰이 봉인과 달라 대국을 끝냈습니다": "Your opponent's bid didn't match its seal. The game was ended",
+    "연결 중…": "Connecting…",
+    "서버가 잠들어 있으면 깨우는 데 최대 1분 정도 걸릴 수 있어요.": "If the server is asleep, waking it can take up to a minute.",
+    "매칭 완료": "Matched",
+    "대국을 시작합니다.": "Starting the game.",
+    "친구와 한 판": "Play a friend",
+    "방을 만들어 코드를 공유하거나, 받은 코드로 입장하세요. 첫 선은 무작위로 정해지고, 한 판 더 하면 첫 선이 바뀝니다.":
+        "Create a room and share the code, or join with one. Who picks first is random, and it swaps on a rematch.",
+    "방 만들기": "Create room",
+    "방코드로 입장": "Join with a code",
+    "입장": "Join",
+    "방이 열렸습니다": "Room is open",
+    "친구에게 이 코드를 보내주세요. 입장하는 즉시 대국이 시작됩니다.": "Send this code to a friend. The game starts as soon as they join.",
+    "입찰 오목에서 한 판 하자! 방코드: %@": "Play me at Bid Gomoku! Room code: %@",
+    "코드 공유하기": "Share code",
+    "상대를 기다리는 중…": "Waiting for an opponent…",
+    "취소": "Cancel",
+    "서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.": "Can't reach the server. Please try again shortly.",
+    "서버와 연결이 끊어졌습니다.": "Lost the connection to the server.",
+    "존재하지 않는 방 코드입니다.": "That room code doesn't exist.",
+    "방이 가득 찼습니다.": "That room is full.",
+    "알 수 없는 오류가 발생했습니다.": "Something went wrong.",
     # 규칙
     "닫기": "Close",
     "19×19 판에서 돌을 두는 대신, 칸마다 포인트를 걸어 돌을 따냅니다.":
@@ -101,6 +131,10 @@ STRINGS = {
 }
 
 
+# 문구에 끼워 넣는 변수 중 문자열인 것
+STRING_VARIABLES = {"code"}
+
+
 def catalog(entries):
     strings = {}
     for ko in sorted(entries):
@@ -124,11 +158,12 @@ def used_keys():
                 # \( ... ) → %lld
                 while i < len(key):
                     if key.startswith("\\(", i):
-                        depth, i = 1, i + 2
+                        depth, i, start = 1, i + 2, i + 2
                         while depth:
                             depth += {"(": 1, ")": -1}.get(key[i], 0)
                             i += 1
-                        out += "%lld"
+                        # 문자열 변수는 %@, 나머지(숫자)는 %lld
+                        out += "%@" if key[start:i - 1] in STRING_VARIABLES else "%lld"
                     else:
                         out += key[i]
                         i += 1

@@ -9,6 +9,11 @@ struct GameScreen: View {
         _model = StateObject(wrappedValue: GameModel(mode: mode))
     }
 
+    /// 온라인 대전: 로비가 연결을 쥔 채로 만든 모델을 넘겨준다
+    init(model: GameModel) {
+        _model = StateObject(wrappedValue: model)
+    }
+
     var body: some View {
         ZStack {
             Theme.paper.ignoresSafeArea()
@@ -79,6 +84,7 @@ struct GameScreen: View {
 
     private func name(_ player: Player) -> LocalizedStringKey {
         if model.isVsBot { return player == model.human ? "나" : "컴퓨터" }
+        if model.isOnline { return player == model.human ? "나" : "상대" }
         return player == .black ? "흑" : "백"
     }
 
@@ -117,15 +123,21 @@ struct GameScreen: View {
     // MARK: - 안내 문구
 
     private var status: LocalizedStringKey {
+        if model.opponentCheated { return "상대의 입찰이 봉인과 달라 대국을 끝냈습니다" }
+        if model.opponentLeft { return "상대가 나가서 대국이 끝났습니다" }
         switch model.step {
         case .choosing:
-            if model.isVsBot { return "내가 선입니다. 빈칸 세 개를 한 줄로 고르세요" }
+            if model.isSolo { return "내가 선입니다. 빈칸 세 개를 한 줄로 고르세요" }
             return model.game.chooser == .black ? "흑이 선입니다. 빈칸 세 개를 한 줄로 고르세요"
                 : "백이 선입니다. 빈칸 세 개를 한 줄로 고르세요"
         case .botChoosing:
             return "컴퓨터가 세 칸을 고르는 중…"
+        case .waitingPick:
+            return "상대가 세 칸을 고르는 중…"
+        case .waitingOpponent:
+            return "상대의 입찰을 기다리는 중…"
         case .bidding(let player):
-            if model.isVsBot { return "A · B · C 칸에 포인트를 나눠 거세요" }
+            if model.isSolo { return "A · B · C 칸에 포인트를 나눠 거세요" }
             return player == .black ? "흑 차례: 상대가 보지 않게 포인트를 거세요"
                 : "백 차례: 상대가 보지 않게 포인트를 거세요"
         case .handoff:
@@ -139,6 +151,7 @@ struct GameScreen: View {
                 return "무승부"
             case .win(let winner):
                 if model.isVsBot { return winner == model.human ? "승리! 오목을 완성했습니다" : "패배… 컴퓨터가 오목을 완성했습니다" }
+                if model.isOnline { return winner == model.human ? "승리! 오목을 완성했습니다" : "패배… 상대가 오목을 완성했습니다" }
                 return winner == .black ? "흑 승리!" : "백 승리!"
             }
         }
@@ -148,6 +161,18 @@ struct GameScreen: View {
 
     @ViewBuilder
     private var panel: some View {
+        if model.isBroken {
+            Button("홈으로") { dismiss() }
+                .buttonStyle(InkButtonStyle(filled: true))
+                .padding(.top, 8)
+                .accessibilityIdentifier("leave")
+        } else {
+            stepPanel
+        }
+    }
+
+    @ViewBuilder
+    private var stepPanel: some View {
         switch model.step {
         case .choosing:
             VStack(spacing: 10) {
@@ -160,7 +185,7 @@ struct GameScreen: View {
                     .disabled(!model.selectionIsValid)
                     .accessibilityIdentifier("confirm")
             }
-        case .botChoosing, .waitingBot:
+        case .botChoosing, .waitingBot, .waitingPick, .waitingOpponent:
             ProgressView()
                 .tint(Theme.ink)
                 .padding(.top, 20)
@@ -188,7 +213,7 @@ struct GameScreen: View {
     }
 
     private func bidPanel(_ player: Player) -> some View {
-        let submit: LocalizedStringKey = model.isVsBot ? "입찰하기" : (player == .black ? "흑 입찰 확정" : "백 입찰 확정")
+        let submit: LocalizedStringKey = model.isSolo ? "입찰하기" : (player == .black ? "흑 입찰 확정" : "백 입찰 확정")
         return VStack(spacing: 10) {
             HStack(spacing: 8) {
                 ForEach(0..<3, id: \.self) { k in

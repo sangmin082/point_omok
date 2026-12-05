@@ -3,7 +3,7 @@
 돌을 두는 대신 칸마다 포인트를 걸어 돌을 따내는 오목. SwiftUI로 만든 네이티브 iOS 게임.
 
 - Bundle ID: `com.pointomok.game`
-- 완전 오프라인 · 데이터 수집 없음 · 한국어/영어
+- 데이터 수집 없음 · 한국어/영어 · 온라인 대전만 네트워크 사용
 
 ## 게임 규칙
 
@@ -26,7 +26,8 @@ PointOmok/
   App/      PointOmokApp.swift
   Engine/   Board.swift(판·세 칸·오목 판정) Game.swift(라운드 진행·포인트·승패)
   AI/       Bot.swift (쉬움·보통·어려움)
-  Views/    HomeView / GameScreen + GameModel / BoardView / RulesView / Theme / Haptics / Stats
+  Online/   RoomClient(WebSocket 클라이언트) OnlineConfig(서버 주소·게임 이름)
+  Views/    HomeView / GameScreen + GameModel / OnlineScreen / BoardView / RulesView / Theme / Haptics / Stats
 Tests/PointOmokCoreTests/   엔진·AI 단위 테스트 (Package.swift)
 PointOmokUITests/           시뮬레이터에서 눌러 보는 테스트 + 스크린샷
 scripts/                    strings.py(번역표 → xcstrings) icon.py(아이콘) asc.py(App Store Connect)
@@ -34,6 +35,22 @@ scripts/                    strings.py(번역표 → xcstrings) icon.py(아이�
 
 - **컴퓨터 대전**: 쉬움/보통/어려움, 판마다 선을 번갈아, 난이도별 전적
 - **함께 하기**: 한 기기를 주고받으며 입찰. 한 사람이 걸면 화면을 가리고 넘긴다
+
+- **온라인 대전**: 방을 만들면 6자리 방코드 발급, 친구가 코드로 입장하면 시작. 첫 선(흑)은 서버가 무작위 배정,
+  '한 판 더'를 누르면 첫 선이 바뀐다
+
+### 온라인 대전 서버
+
+리버스 체스의 릴레이 서버(`sangmin082/reverse_chess`의 `server/`, Render 배포
+`wss://reverse-chess-server.onrender.com`)를 함께 쓴다. 서버는 내용을 해석하지 않고 전달만 한다.
+
+한 라운드에 오가는 메시지(모두 `move`에 담는다):
+
+1. 선 → `{"pick":[a,b,c]}` 고른 세 칸
+2. 양쪽 → `{"commit":"…"}` 입찰의 봉인 = SHA-256(`"a,b,c:소금"`)
+3. 양쪽 봉인이 다 오면 → `{"bid":[a,b,c],"salt":"…"}` 공개. 받은 쪽은 봉인과 맞는지 확인한다
+
+값을 먼저 보내지 않으므로 상대 입찰을 보고 내 입찰을 바꿀 수 없다. 재대국은 `{"rematch":true}`.
 
 ### AI 메모
 
