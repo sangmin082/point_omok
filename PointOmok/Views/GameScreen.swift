@@ -65,7 +65,7 @@ struct GameScreen: View {
             }
             .accessibilityLabel(Text("나가기"))
             Spacer()
-            Text("라운드 \(model.game.round)")
+            Text("라운드 \(model.displayRound)")
                 .font(.system(.headline, design: .serif))
                 .accessibilityIdentifier("round")
             Spacer()

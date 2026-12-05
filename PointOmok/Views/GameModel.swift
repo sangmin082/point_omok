@@ -88,6 +88,12 @@ final class GameModel: ObservableObject {
     /// 온라인에서 더 진행할 수 없는 상태
     var isBroken: Bool { opponentLeft || opponentCheated }
 
+    /// 머리글의 라운드 번호 — 공개 화면에서는 방금 끝난 라운드
+    var displayRound: Int {
+        if step == .reveal, let record = lastRecord { return record.round }
+        return game.round
+    }
+
     /// 지금 판에 글자(A·B·C)로 표시할 세 칸
     var labeledCells: [Int] {
         if let triple = game.triple { return triple.cells }
