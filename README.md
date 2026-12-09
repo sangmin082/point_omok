@@ -74,6 +74,7 @@ CI (GitHub Actions):
 
 - `.github/workflows/ios.yml` — push/PR 시 엔진 테스트 + 서명 없이 컴파일 검증
 - `.github/workflows/ui-tests.yml` — 시뮬레이터에서 주요 흐름을 눌러 보고 스크린샷을 아티팩트로 남김
+- `.github/workflows/store-screenshots.yml` — App Store용 6.9" 스크린샷(한국어·영어)을 아티팩트로 남김
 - `.github/workflows/testflight.yml` — Actions 탭 Run workflow 또는 `v*` 태그 푸시 시 TestFlight 업로드
 
-시크릿과 첫 배포 절차는 [docs/RELEASE.md](./docs/RELEASE.md) 참고.
+시크릿과 첫 배포 절차는 [docs/RELEASE.md](./docs/RELEASE.md), App Store 제출에 넣을 값은 [docs/APP_STORE.md](./docs/APP_STORE.md) 참고.

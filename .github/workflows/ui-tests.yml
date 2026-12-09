@@ -36,6 +36,7 @@ jobs:
             -project PointOmok.xcodeproj \
             -scheme PointOmok \
             -destination "id=$SIM_UDID" \
+            -skip-testing:PointOmokUITests/StoreScreenshots \
             -resultBundlePath "$RUNNER_TEMP/ui.xcresult" \
             | grep -E "Test Case|error:|failed|passed|\*\*"
       - name: Export screenshots
