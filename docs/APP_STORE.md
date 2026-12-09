@@ -135,7 +135,7 @@ The app contains no third-party protected material. All code, artwork and text a
 프로모션 텍스트:
 
 ```
-You don't place stones — you price the board. Pick three points, bid in secret, and the higher bid takes the stone. Play the computer, or a friend on one device or online.
+You don't place stones: you price the board. Pick three points, bid in secret, and the higher bid takes the stone. Play the computer, or a friend on one device or online.
 ```
 
 설명:
