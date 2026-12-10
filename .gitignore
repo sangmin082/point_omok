@@ -9,3 +9,4 @@ xcuserdata/
 .swiftpm/
 Package.resolved
 __pycache__/
+fastlane/screenshots/

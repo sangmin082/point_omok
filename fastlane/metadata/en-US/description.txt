@@ -1,0 +1,19 @@
+Five in a row, except you never place a stone. You bid for each one.
+
+Each round the picker chooses three empty points that touch in a line on a 19×19 board. Both players secretly bid points on each of the three. When the bids are revealed, every point gets the stone of the higher bidder; a tie goes to the player who didn't pick. First to line up five wins.
+
+You get 10 points a round, and only half of what you save carries over. Spend it all to take this point, or save to overpower your opponent next round? Stack one point, or spread across three? The game is reading where your opponent will bid, and how much.
+
+■ Vs Computer
+Easy, Normal and Hard. The first pick alternates each game and your record is kept for each level. Hard mixes its bids so it can't be read.
+
+■ Pass & Play
+Share one device. Your bid is cleared from the screen before you hand it over.
+
+■ Online
+Create a room and send the six-character code to a friend; the game starts as soon as they join. No sign-up, and bids are exchanged only after both players lock in.
+
+■ Rules on one page
+Five short rules and a few tips, always one tap away.
+
+No ads · No in-app purchases · No data collected · Plays offline except online games

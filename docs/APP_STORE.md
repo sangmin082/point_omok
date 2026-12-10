@@ -1,6 +1,11 @@
 # App Store 제출 정보
 
-App Store Connect에 그대로 붙여 넣을 값. 글자 수 제한은 괄호 안.
+App Store Connect에 들어가는 값. 글자 수 제한은 괄호 안.
+
+문안·URL·카테고리·스크린샷은 손으로 붙여 넣지 않아도 된다: Actions → **Store screenshots** → Run workflow에서
+`upload`를 켜면 `fastlane/metadata/`의 문안과 새로 찍은 스크린샷을 올리고, 최신 빌드를 연결하고, 연령 등급을 채운다.
+문안을 고칠 때는 `fastlane/metadata/`의 파일을 고친다(이 문서는 같은 내용을 한눈에 보기 위한 것).
+가격, 앱 개인정보 보호 설문, 심사 연락처, 심사 제출은 웹에서 직접 한다.
 
 ## 앱 정보
 

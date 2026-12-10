@@ -1,0 +1,1 @@
+gomoku,five in a row,bidding,auction,board game,strategy,bluff,two player,online,multiplayer,brain
