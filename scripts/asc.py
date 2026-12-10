@@ -98,6 +98,24 @@ def prepare_review(app_id):
     else:
         summary("- 연결할 수 있는 처리 완료 빌드가 없습니다.")
 
+    # 심사 메모: 연락처는 웹에서 직접 넣는다
+    notes_path = os.path.join(os.path.dirname(__file__), "..", "fastlane", "metadata", "review_information", "notes.txt")
+    if os.path.exists(notes_path):
+        with open(notes_path) as f:
+            notes = f.read().strip()
+        attributes = {"notes": notes, "demoAccountRequired": False}
+        detail = call("GET", f"/v1/appStoreVersions/{version_id}/appStoreReviewDetail", soft=True)
+        if detail and detail.get("data"):
+            saved = call("PATCH", f"/v1/appStoreReviewDetails/{detail['data']['id']}", body={"data": {
+                "type": "appStoreReviewDetails", "id": detail["data"]["id"], "attributes": attributes,
+            }}, soft=True)
+        else:
+            saved = call("POST", "/v1/appStoreReviewDetails", body={"data": {
+                "type": "appStoreReviewDetails", "attributes": attributes,
+                "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": version_id}}},
+            }}, soft=True)
+        summary(f"- 심사 메모: {'완료' if saved else '실패 (웹에서 직접 붙여 넣어야 합니다)'}")
+
     infos = call("GET", f"/v1/apps/{app_id}/appInfos", soft=True)
     info = next((i for i in (infos or {}).get("data", []) if i["attributes"].get("appStoreState") in editable + (None,)), None)
     info = info or ((infos or {}).get("data") or [None])[0]
@@ -111,7 +129,10 @@ def prepare_review(app_id):
                         "seventeenPlus", "socialNetworking"}
             skip = {"kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride",
                     "developerAgeRatingInfoUrl"}
-            wanted = {k: (False if k in booleans else "NONE") for k in attrs if k not in skip}
+            booleans |= {"datingAndRelationships", "sharedLocation", "socialMedia", "socialMediaAgeRestricted"}
+            # 애플이 항목을 늘려도 되도록: 지금 값이 참·거짓인 항목도 '아니요'로 답한다
+            wanted = {k: (False if k in booleans or isinstance(v, bool) else "NONE")
+                      for k, v in attrs.items() if k not in skip}
             patched = call("PATCH", f"/v1/ageRatingDeclarations/{rating['data']['id']}", body={"data": {
                 "type": "ageRatingDeclarations", "id": rating["data"]["id"], "attributes": wanted,
             }}, soft=True)
