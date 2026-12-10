@@ -128,7 +128,7 @@ def prepare_review(app_id):
                         "userGeneratedContent", "parentalControls", "ageAssurance", "healthOrWellnessTopics",
                         "seventeenPlus", "socialNetworking"}
             skip = {"kidsAgeBand", "ageRatingOverride", "ageRatingOverrideV2", "koreaAgeRatingOverride",
-                    "developerAgeRatingInfoUrl"}
+                    "developerAgeRatingInfoUrl", "gracRatingClassificationNumber"}
             booleans |= {"datingAndRelationships", "sharedLocation", "socialMedia", "socialMediaAgeRestricted"}
             # 애플이 항목을 늘려도 되도록: 지금 값이 참·거짓인 항목도 '아니요'로 답한다
             wanted = {k: (False if k in booleans or isinstance(v, bool) else "NONE")
