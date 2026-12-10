@@ -4,6 +4,11 @@ name: Prepare review
 # (문안·스크린샷까지 올리려면 Store screenshots 워크플로에서 upload를 켠다)
 on:
   workflow_dispatch:
+    inputs:
+      free:
+        description: "가격을 무료로, 판매 지역을 전체로 정한다"
+        type: boolean
+        default: false
 
 jobs:
   prepare:
@@ -23,4 +28,4 @@ jobs:
           bundle_id=$(sed -n 's/^app_identifier("\(.*\)")$/\1/p' fastlane/Appfile)
           python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install --quiet pyjwt cryptography
-          "$RUNNER_TEMP/venv/bin/python" scripts/asc.py --bundle-id "$bundle_id" --name store --prepare-review
+          "$RUNNER_TEMP/venv/bin/python" scripts/asc.py --bundle-id "$bundle_id" --name store --prepare-review ${{ inputs.free && '--free' || '' }}

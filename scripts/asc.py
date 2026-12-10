@@ -139,6 +139,41 @@ def prepare_review(app_id):
             summary(f"- 연령 등급(해당 사항 없음으로 응답): {'완료' if patched else '실패 (웹에서 직접 답해야 합니다)'}")
 
 
+def set_free(app_id):
+    """가격을 무료로, 판매 지역을 전체로 정한다. 실패해도 계속한다."""
+    points = call("GET", f"/v1/apps/{app_id}/appPricePoints", {"filter[territory]": "KOR", "limit": 200}, soft=True)
+    free = next((p for p in (points or {}).get("data", [])
+                 if float(p["attributes"].get("customerPrice") or 1) == 0), None)
+    if free is None:
+        summary("- 가격(무료): 실패 — 무료 가격 항목을 찾지 못했습니다")
+    else:
+        priced = call("POST", "/v1/appPriceSchedules", body={
+            "data": {"type": "appPriceSchedules", "relationships": {
+                "app": {"data": {"type": "apps", "id": app_id}},
+                "baseTerritory": {"data": {"type": "territories", "id": "KOR"}},
+                "manualPrices": {"data": [{"type": "appPrices", "id": "${price1}"}]},
+            }},
+            "included": [{"type": "appPrices", "id": "${price1}", "attributes": {"startDate": None},
+                          "relationships": {"appPricePoint": {"data": {"type": "appPricePoints", "id": free["id"]}}}}],
+        }, soft=True)
+        summary(f"- 가격(무료, 기준 국가 대한민국): {'완료' if priced else '실패 (웹에서 직접 정해야 합니다)'}")
+
+    territories = call("GET", "/v1/territories", {"limit": 200}, soft=True)
+    ids = [t["id"] for t in (territories or {}).get("data", [])]
+    if ids:
+        available = call("POST", "/v2/appAvailabilities", body={
+            "data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": True}, "relationships": {
+                "app": {"data": {"type": "apps", "id": app_id}},
+                "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": "${t%d}" % i}
+                                                     for i in range(len(ids))]},
+            }},
+            "included": [{"type": "territoryAvailabilities", "id": "${t%d}" % i, "attributes": {"available": True},
+                          "relationships": {"territory": {"data": {"type": "territories", "id": tid}}}}
+                         for i, tid in enumerate(ids)],
+        }, soft=True)
+        summary(f"- 판매 지역(전체 {len(ids)}곳): {'완료' if available else '실패 또는 이미 설정됨 (웹에서 확인)'}")
+
+
 def next_build_number(app_id, minimum):
     builds = call("GET", "/v1/builds", {"filter[app]": app_id, "sort": "-version", "limit": 1})["data"]
     latest = max((int(b["attributes"]["version"]) for b in builds if b["attributes"]["version"].isdigit()), default=0)
@@ -165,6 +200,7 @@ def main():
     parser.add_argument("--bundle-id", required=True)
     parser.add_argument("--name", required=True)
     parser.add_argument("--min-build", type=int, default=1)
+    parser.add_argument("--free", action="store_true", help="--prepare-review와 함께: 가격을 무료로, 판매 지역을 전체로")
     parser.add_argument("--prepare-review", action="store_true", help="빌드 연결 등 심사 제출 준비만 한다")
     args = parser.parse_args()
 
@@ -174,6 +210,8 @@ def main():
             sys.exit(f"::error::App Store Connect에 {args.bundle_id} 앱이 없습니다.")
         summary("## 심사 제출 준비")
         prepare_review(app["id"])
+        if args.free:
+            set_free(app["id"])
         return
 
     ensure_bundle_id(args.bundle_id, args.name)
